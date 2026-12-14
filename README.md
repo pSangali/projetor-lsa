@@ -1,6 +1,8 @@
 # Projetor LSA
 
-Espelha a tela de um PC Linux num mini projetor Android pela rede (AirPlay) e deixa o projetor ligar com o contraste mais alto. Serve para o projetor da LSA e para qualquer outro do mesmo tipo.
+Tudo do projetor da LSA, para montar outro igual: o app **LSA OS** (tela inicial com os slides do laboratório), o receptor AirPlay, o contraste mais alto e o espelhamento da tela de um PC Linux.
+
+> O repositório tem que continuar **privado**: `apps/airpin.apk` é um app de terceiros (AirPin), guardado só como backup.
 
 ## Começo rápido
 
@@ -16,7 +18,7 @@ Num projetor novo (com o PC na mesma rede Wi-Fi):
 
 ```bash
 ./achar-projetor.sh       # mostra os projetores na rede: nome e IP
-./configurar-projetor.sh  # acha o projetor e fixa o contraste em 400
+./configurar-projetor.sh  # deixa o projetor igual ao da LSA
 ```
 
 Para espelhar:
@@ -32,7 +34,9 @@ projetor-espelhar 192.168.0.104
 |---|---|---|
 | `achar-projetor.sh` | PC | Procura na rede receptores AirPlay que se anunciam como Apple TV (é assim que os projetores aparecem; Macs são ignorados). `--ip` devolve só o IP do primeiro. |
 | `projetor-espelhar` | PC | Tira capturas da tela sem parar e manda cada uma ao projetor como foto pelo AirPlay. IP pelo argumento, por `PROJETOR_IP` ou procurado na rede. `PROJETOR_LARGURA` muda a resolução enviada (padrão 1280). Ctrl+C para parar. |
-| `configurar-projetor.sh [ip] [contraste]` | PC → projetor | Conecta por ADB, libera escrita no `/system` se preciso, instala `projetor/lsa-contraste.rc` com o contraste escolhido (padrão 400), aplica na hora e confere se o receptor AirPlay (AirPin) está instalado. Pode rodar de novo sem problema. |
+| `configurar-projetor.sh [ip] [contraste]` | PC → projetor | Conecta por ADB, libera escrita no `/system` se preciso, instala `projetor/lsa-contraste.rc` com o contraste escolhido (padrão 400), instala o AirPin e o LSA OS se faltarem, põe o LSA OS como tela inicial, desativa os apps de `projetor/desativar.txt` e remove os de `projetor/remover.txt`. Pode rodar de novo sem problema. |
+| `projetor/desativar.txt` | projetor | Launcher de fábrica (HTC), desativado para o LSA OS ser a tela inicial. |
+| `projetor/remover.txt` | projetor | Apps de fábrica removidos (câmera, galeria, relógio, atualizador etc.). Voltam com `adb shell cmd package install-existing <pacote>`. |
 | `instalar-pc.sh` | PC | Põe um link `~/bin/projetor-espelhar` apontando para este repositório e avisa o que falta instalar. |
 | `projetor/lsa-contraste.rc` | projetor | Vai para `/system/etc/init/`. Quando o Android termina de ligar, escreve o contraste em `/sys/class/amvecm/contrast`. |
 
@@ -48,9 +52,24 @@ sudo apt install ffmpeg curl avahi-utils adb
 
 - Android com chip **Amlogic** (tem `/sys/class/amvecm/contrast`).
 - **ADB por rede** (porta 5555) com root, coisa comum nesses mini projetores (build `userdebug`).
-- Um receptor **AirPlay**. Na LSA é o AirPin (`com.waxrain.airplaydmr2`), que já vem instalado.
+- Um receptor **AirPlay**. O `configurar-projetor.sh` instala o AirPin do repositório se faltar.
 
 Se o `/system` estiver travado, o `configurar-projetor.sh` roda `adb disable-verity` e `adb remount`. Se for preciso reiniciar, ele reinicia o projetor e pede para rodar o script de novo depois.
+
+## Apps
+
+| Arquivo | App | Versão |
+|---|---|---|
+| `apps/lsaos.apk` | **LSA OS** (`com.sangalli.lsaos`), tela inicial do projetor | 1.0 (12/12/2026) |
+| `apps/airpin.apk` | AirPin (`com.waxrain.airplaydmr2`), receptor AirPlay | 5.0.2 |
+
+### LSA OS
+
+É a tela inicial (`com.sangalli.lsaos/.Inicio`). Mostra os slides do laboratório e um painel com os repositórios do GitHub da `lsa-pucrs` (guarda em `shared_prefs/painel.xml`).
+
+As imagens que ficam dentro do app estão em `lsaos/imagens/`: os slides (`slide_abertura`, `slide_lab`, `slide_mapa`, `slide_uav`, `slide_ugv`, `slide_usv`, `slide_humanoide`, `slide_humanoide2`, `slide_gemeo`, `slide_jundia`), os banners e os logos.
+
+**O código-fonte do LSA OS não está aqui:** só o APK instalado no projetor foi encontrado. Para mudar slides ou textos, é preciso o projeto original do app.
 
 ## O projetor da LSA
 

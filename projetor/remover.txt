@@ -1,0 +1,14 @@
+# Apps de fábrica removidos para o usuário 0 (pm uninstall --user 0).
+# Voltam com: adb shell cmd package install-existing <pacote>
+com.abc.ninja
+com.android.camera2
+com.android.deskclock
+com.android.dreams.basic
+com.android.gallery3d
+com.droidlogic.appinstall
+com.droidlogic.exoplayer2.demo
+com.droidlogic.mediacenter
+com.droidlogic.musicplayer
+com.droidlogic.updater
+com.google.android.tvrecommendations
+com.master.apps

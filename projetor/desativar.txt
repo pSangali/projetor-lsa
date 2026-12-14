@@ -1,0 +1,2 @@
+# Apps de fábrica desativados no projetor (pm disable-user).
+com.htc.htclauncherhighenglishd08
