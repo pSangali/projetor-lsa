@@ -1,15 +1,23 @@
 #!/bin/bash
-# Espelha a tela no projetor AirPlay (ATV_104) mandando capturas como fotos.
-IP=${1:-192.168.0.104}
+# Espelha a tela do PC (COSMIC) num receptor AirPlay mandando capturas como fotos.
+# Uso: projetor-espelhar [ip]   (sem IP: usa $PROJETOR_IP ou procura na rede)
+set -u
+DIR=$(dirname "$(readlink -f "$0")")
+IP=${1:-${PROJETOR_IP:-}}
+if [ -z "$IP" ]; then
+  IP=$("$DIR/achar-projetor.sh" --ip) || exit 1
+fi
+LARGURA=${PROJETOR_LARGURA:-1280}
+echo "Espelhando em $IP (Ctrl+C para parar)"
 D=$(mktemp -d)
 trap 'rm -rf "$D"; curl -s -m3 -X POST http://$IP:7000/stop >/dev/null' EXIT
 while true; do
   rm -f "$D"/*.png
   cosmic-screenshot --interactive=false --notify=false --save-dir "$D" >/dev/null 2>&1
-  f=$(ls "$D"/*.png 2>/dev/null | head -1) || true
+  f=$(ls "$D"/*.png 2>/dev/null | head -1)
   [ -n "$f" ] || { sleep 0.5; continue; }
-  ffmpeg -loglevel error -y -i "$f" -vf scale=1280:-2 -q:v 5 "$D/s.jpg"
+  ffmpeg -loglevel error -y -i "$f" -vf "scale=$LARGURA:-2" -q:v 5 "$D/s.jpg"
   curl -s -m5 -o /dev/null -X PUT -H "X-Apple-AssetKey: $(cat /proc/sys/kernel/random/uuid)" \
     -H "X-Apple-Transition: None" -H "User-Agent: MediaControl/1.0" \
-    --data-binary @"$D/s.jpg" http://$IP:7000/photo
+    --data-binary @"$D/s.jpg" "http://$IP:7000/photo"
 done
