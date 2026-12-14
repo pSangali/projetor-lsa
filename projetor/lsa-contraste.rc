@@ -1,0 +1,3 @@
+# Contraste mais alto para o laboratorio (LSA)
+on property:sys.boot_completed=1
+    write /sys/class/amvecm/contrast 400

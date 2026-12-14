@@ -1,0 +1,15 @@
+#!/bin/bash
+# Espelha a tela no projetor AirPlay (ATV_104) mandando capturas como fotos.
+IP=${1:-192.168.0.104}
+D=$(mktemp -d)
+trap 'rm -rf "$D"; curl -s -m3 -X POST http://$IP:7000/stop >/dev/null' EXIT
+while true; do
+  rm -f "$D"/*.png
+  cosmic-screenshot --interactive=false --notify=false --save-dir "$D" >/dev/null 2>&1
+  f=$(ls "$D"/*.png 2>/dev/null | head -1) || true
+  [ -n "$f" ] || { sleep 0.5; continue; }
+  ffmpeg -loglevel error -y -i "$f" -vf scale=1280:-2 -q:v 5 "$D/s.jpg"
+  curl -s -m5 -o /dev/null -X PUT -H "X-Apple-AssetKey: $(cat /proc/sys/kernel/random/uuid)" \
+    -H "X-Apple-Transition: None" -H "User-Agent: MediaControl/1.0" \
+    --data-binary @"$D/s.jpg" http://$IP:7000/photo
+done
